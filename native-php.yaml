@@ -96,3 +96,18 @@ tools:
       darwin/amd64: 69942476
       darwin/arm64: 68390522
       windows/amd64: 51474024
+  php-native-8.6:
+    version: "8.6.0"
+    url: https://github.com/lerd-env/php/releases/download/php-8.6.0/{asset}
+    published:
+      darwin/amd64: "2026-12-04T22:19:45Z"
+      darwin/arm64: "2026-12-04T22:10:10Z"
+    assets:
+      darwin/amd64: lerd-php-8.6.0-darwin-x86_64.tar.gz
+      darwin/arm64: lerd-php-8.6.0-darwin-arm64.tar.gz
+    digests:
+      darwin/amd64: 59625edb0f5ea13e11f0501f9f29dbaabdef5db8206fb965f182329b32a1c6fd
+      darwin/arm64: b486b67080d9123292ff931ab920bf19e364a33ef706656110604d2131801bcc
+    sizes:
+      darwin/amd64: 73594551
+      darwin/arm64: 73184179

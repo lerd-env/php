@@ -29,12 +29,12 @@ Builds cover **Apple silicon and Intel**. GitHub retired the `macos-13` image in
 
 | PHP | Native runtime | Notes |
 |-----|----------------|-------|
+| 8.6 | ✅ | without xdebug, pcov and SPX, which have no stable release for 8.6 yet |
 | 8.5 | ✅ | |
 | 8.4 | ✅ | |
 | 8.3 | ✅ | |
 | 8.2 | ✅ | |
-| 8.1 | ✅ | |
-| 8.6 | ⏳ | 8.6.0 is out but blocked upstream: xdebug has no stable release for 8.6, and static-php-cli ships 8.6 patches only in its unreleased v3 rewrite |
+| 8.1 | ✅ | end of life: 8.1.34 stays published, but it no longer builds under static-php-cli 3 and is not rebuilt |
 | 8.0 | ❌ | fails against current libxml2 and ICU; builds only with the XML extensions stripped, which no framework survives |
 | 7.4 | ❌ | static PHP carries no OPcache below 8.0, and the same libxml2 and ICU walls apply |
 
@@ -49,6 +49,11 @@ A PHP with no GA release is built from a pinned source tarball listed in `prerel
 `extensions.txt` is the static set compiled into the binary, and `shared-extensions.txt` those that can only be built as loadable objects. Together they match what the PHP image ships, including `intl`, `imagick`, `mongodb`, `redis`, `soap`, `xsl` and `spx`.
 
 `ldap` is currently absent; see [known issues](known-issues.md).
+
+Two files adjust that set per PHP minor, as data rather than code:
+
+- **`unbuildable.txt`** names extensions that do not compile against a released minor yet, as `<minor> <extension>`. They are dropped from that minor only, and a line comes out once upstream ships a stable release that supports it.
+- **`source-pins.txt`** pins a source static-php-cli would otherwise choose, as `<minor> <artifact> <tarball url>`, with `*` for every minor. It holds OpenSSL at 3.6 and phpredis at 6.4, the versions the published builds already carry, since static-php-cli 3 moved to OpenSSL 4 and phpredis 6.3, and phpredis 6.3 does not compile against 8.6. A pinned source is fetched on every build, so one minor's pin never leaks into another through the cache.
 
 The set is fixed at build time, so `lerd php:ext` and `lerd php:pkg` refuse under the native runtime. A project needing something outside it stays on container mode, and Lerd's site doctor reports the drift before it surfaces at runtime.
 
@@ -85,8 +90,10 @@ Every binary here is produced by [static-php-cli](https://github.com/crazywhalec
 That dependency shapes what is possible here, so it is worth being explicit about:
 
 - **Extension names are spc's**, not PHP's. `mbregex` is a separate entry from `mbstring`, for instance, and a list written from `php -m` output silently loses it.
-- **spc chooses the library versions.** PHP 7.4 and 8.0 fail against the libxml2 and ICU it builds, which is why they are absent above.
-- **spc patches phpmicro unconditionally**, even for a build that produces only CLI and FPM, which is what currently blocks 8.6.
+- **spc chooses the library versions**, except where `source-pins.txt` overrides one. PHP 7.4 and 8.0 fail against the libxml2 and ICU it builds, which is why they are absent above.
+- **spc 3 re-downloads inside `spc build`** and falls back to its default PHP when it does, so the build passes `--no-download`, and `build.sh` fails when the binary reports a different PHP than the one asked for.
+- **spc 3 names extension sources `ext-<name>`**, so overrides for xdebug, pcov and phpredis use those names; an override under the wrong name is ignored without a warning.
+- **spc 3 links with `-dead_strip` on macOS**, which removes Zend API symbols nothing in the binary calls and stops shared extensions like `lerd_devtools` from loading, so `build.sh` clears the default linker flags.
 - **The build provider string** is set on spc's own configure line, so `Built by lerd` is achieved by patching `configure.ac` in the source tarball before spc extracts it.
 
 Builds track the **newest stable** static-php-cli release, resolved at build time rather than pinned, so PHP support and fixes arrive without a bump here. Nightly is deliberately avoided: it changes the build tooling underneath a release with no way to tell afterwards. The version and digest that produced a given binary are recorded in `BUILD-INFO.txt` and shipped inside its tarball, so any artifact can be traced back to its toolchain.

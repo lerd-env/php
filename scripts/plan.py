@@ -1,24 +1,20 @@
 #!/usr/bin/env python3
 """Decide which PHP builds are missing and need making.
 
-    scripts/plan.py <owner/repo> [--only 8.4] [--force] [--skip-windows]
+    scripts/plan.py <owner/repo> [--only 8.4] [--force]
 
 Asks php.net for the newest patch of every minor in versions.txt, then drops
 the ones already published here. PHP patches land on a schedule nobody here
 controls, so the build is driven by what is released rather than by someone
 remembering to tag.
 
-Prints {"macos": [...], "windows": [...], "releases": [...]}: the builds each
-platform still needs, and every release tag either of them will publish to.
-They are planned apart because windows.php.net publishes its build hours after
-php.net announces a patch: a run that catches the gap ships macOS alone, and a
-later run adds the Windows asset to the same release.
+Prints {"macos": [...], "releases": [...]}: the builds still needed, and the
+release tag each one publishes to.
 """
 import json, os, pathlib, sys, time, urllib.error, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 API = "https://www.php.net/releases/index.php?json&version=%s&max=1"
-WINDOWS_RELEASES = "https://downloads.php.net/~windows/releases/releases.json"
 
 
 def latest_patch(minor):
@@ -89,28 +85,10 @@ def published_assets(repo, tag, token):
     return [a.get("name", "") for a in rel.get("assets", [])]
 
 
-def windows_patches():
-    """The patch windows.php.net offers for each minor, or {} if unreachable.
-
-    It lists only the newest patch per minor, and only once its build is up.
-    Unreachable reads as "nothing yet": the macOS builds go ahead and Windows
-    is picked up by a later run.
-    """
-    try:
-        req = urllib.request.Request(WINDOWS_RELEASES, headers={"User-Agent": "Mozilla/5.0 (lerd-env/php plan)"})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            data = json.load(r)
-        return {minor: entry.get("version") for minor, entry in data.items() if isinstance(entry, dict)}
-    except Exception as e:
-        print("plan.py: windows.php.net did not answer (%s); planning no Windows builds" % e, file=sys.stderr)
-        return {}
-
-
 def main():
     repo = sys.argv[1]
     only = None
     force = "--force" in sys.argv
-    skip_windows = "--skip-windows" in sys.argv
     if "--only" in sys.argv:
         only = sys.argv[sys.argv.index("--only") + 1]
 
@@ -122,8 +100,7 @@ def main():
         minors = [only]
 
     token = os.environ.get("GITHUB_TOKEN", "")
-    on_windows = {} if skip_windows else windows_patches()
-    macos, windows = [], []
+    macos = []
     for minor in minors:
         patch = latest_patch(minor)
         if not patch:
@@ -142,17 +119,8 @@ def main():
             macos.append(build)
         else:
             print("plan.py: %s already published for macOS" % tag, file=sys.stderr)
-        if skip_windows:
-            continue
-        if not force and assets is not None and any("-windows-" in a for a in assets):
-            print("plan.py: %s already published for Windows" % tag, file=sys.stderr)
-        elif on_windows.get(minor) != patch:
-            print("plan.py: windows.php.net offers %s for %s, not %s yet; Windows waits for a later run"
-                  % (on_windows.get(minor) or "nothing", minor, patch), file=sys.stderr)
-        else:
-            windows.append(build)
-    releases = sorted({b["tag"]: b for b in macos + windows}.values(), key=lambda b: b["tag"])
-    print(json.dumps({"macos": macos, "windows": windows, "releases": releases}))
+    releases = sorted(macos, key=lambda b: b["tag"])
+    print(json.dumps({"macos": macos, "releases": releases}))
 
 
 if __name__ == "__main__":

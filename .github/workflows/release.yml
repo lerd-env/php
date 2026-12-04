@@ -115,7 +115,7 @@ jobs:
           path: |
             buildroot
             downloads
-          key: spc-${{ matrix.target.arch }}-macos${{ env.MACOSX_DEPLOYMENT_TARGET }}-${{ hashFiles('extensions.txt', 'shared-extensions.txt') }}
+          key: spc3-${{ matrix.target.arch }}-macos${{ env.MACOSX_DEPLOYMENT_TARGET }}-${{ hashFiles('extensions.txt', 'shared-extensions.txt', 'unbuildable.txt', 'source-pins.txt') }}
 
       # The query-capture collector lives in the lerd repository, beside the
       # image build that compiles it in. Checked out rather than vendored so

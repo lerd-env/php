@@ -1,0 +1,6 @@
+# Extensions that do not compile against a released PHP minor yet, as
+# "<minor> <extension>". Dropped from that minor only; remove a line once
+# upstream ships a stable release that supports it.
+8.6 xdebug
+8.6 pcov
+8.6 spx

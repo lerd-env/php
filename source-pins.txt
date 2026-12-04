@@ -1,0 +1,7 @@
+# Extension and library sources pinned per PHP minor ("*" for all), as
+# "<minor> <spc artifact> <tarball url>". Tarballs, not git: a full clone of
+# openssl can stall a build for hours.
+# phpredis 6.3.0 does not compile against 8.6, and 2.x builds already shipped 6.4 RCs.
+* ext-redis https://github.com/phpredis/phpredis/archive/refs/tags/6.4.0RC2.tar.gz
+# spc 3 moved to OpenSSL 4, which 8.1 does not compile against; 2.x builds shipped 3.6.
+* openssl https://github.com/openssl/openssl/releases/download/openssl-3.6.5/openssl-3.6.5.tar.gz

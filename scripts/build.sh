@@ -23,6 +23,12 @@ if [ -n "$PRERELEASE_LINE" ]; then
   DROP="$(grep -vE '^#|^$' "$ROOT/unbuildable-prerelease.txt" | tr '\n' '|' | sed 's/|$//')"
   echo "build.sh: $VERSION is a prerelease, building from $CUSTOM_URL"
 fi
+# A released minor can still outrun its extensions; unbuildable.txt names them.
+MINOR_DROP="$(awk -v v="$VERSION" '$1 == v {print $2}' "$ROOT/unbuildable.txt" | tr '\n' '|' | sed 's/|$//')"
+if [ -n "$MINOR_DROP" ]; then
+  DROP="${DROP:+$DROP|}$MINOR_DROP"
+  echo "build.sh: $VERSION builds without ${MINOR_DROP//|/, }"
+fi
 # Given only the minor, spc asks php.net for its newest patch on every runner,
 # and while a release is rolling out two runners can get different answers.
 # The patch the plan chose is fetched by name instead, so both architectures
@@ -32,7 +38,8 @@ if [ -z "$CUSTOM_URL" ] && [ -n "$PATCH" ]; then
 fi
 
 filter_exts() {
-  if [ -z "$DROP" ]; then cat; else grep -vE "^($DROP)$"; fi
+  # grep exits 1 when every line is dropped, which pipefail would treat as fatal.
+  if [ -z "$DROP" ]; then cat; else grep -vE "^($DROP)$" || true; fi
 }
 
 # brand_php_src makes `php -v` report "Built by lerd" instead of the build
@@ -93,12 +100,22 @@ for ext in ${SHARED_EXTS//,/ }; do
   esac
   resolved="$("$ROOT/scripts/resolve-shared-ext.py" "$package" "${PATCH:-$VERSION}")"
   echo "build.sh: $ext ${resolved%% *} for PHP ${PATCH:-$VERSION}"
-  download_args+=(--custom-git="$ext:${resolved%% *}:${resolved#* }")
+  download_args+=(--custom-git="ext-$ext:${resolved%% *}:${resolved#* }")
 done
+# Sources whose spc default does not build here, or differs from what shipped.
+while read -r minor artifact url; do
+  [ "$minor" = "$VERSION" ] || [ "$minor" = "*" ] || continue
+  echo "build.sh: $artifact pinned to $url"
+  download_args+=(--custom-url="$artifact:$url")
+done < <(grep -vE '^#|^$' "$ROOT/source-pins.txt")
 ./spc download "${download_args[@]}"
 
 brand_php_src
-build_args=("$STATIC_EXTS" --build-cli --build-fpm)
+# spc 3 re-downloads in build unless told not to, which drops the pinned sources.
+build_args=("$STATIC_EXTS" --build-cli --build-fpm --no-download)
+# spc 3 links with -dead_strip on macOS, which strips Zend API symbols nothing in
+# the binary calls, and shared extensions like lerd_devtools then fail to load.
+export SPC_DEFAULT_LDFLAGS=""
 # A prerelease drops the shared extensions entirely, so do not pass an empty
 # 8.1 and 8.2 ship a bcmath written with K&R function definitions, which C23
 # removed. spc patches the shipped configure to probe -std=gnu17 instead of
@@ -166,6 +183,12 @@ fi
 
 VERSION_BANNER="$("$OUTDIR/php-native-$VERSION" -n --version)"
 echo "$VERSION_BANNER"
+# spc can quietly build its default PHP instead of the one asked for.
+BUILT="$("$OUTDIR/php-native-$VERSION" -n -r 'echo PHP_VERSION;')"
+case "$BUILT" in
+  "${PATCH:-$VERSION}"|"${PATCH:-$VERSION}".*) ;;
+  *) echo "build.sh: asked for PHP ${PATCH:-$VERSION} but built $BUILT" >&2; exit 1 ;;
+esac
 
 if ! grep -q "Built by lerd" <<<"$VERSION_BANNER"; then
   echo "build.sh: warning, this binary does not report lerd as its build provider" >&2

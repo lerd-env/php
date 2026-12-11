@@ -72,6 +72,9 @@ brand_php_src() {
 }
 
 STATIC_EXTS="$(filter_exts < "$ROOT/extensions.txt" | tr '\n' ',' | sed 's/,$//')"
+# Optional ImageMagick delegates spc skips unless named: lcms2 keeps ICC
+# profiles, xz and zstd read lzma and zstd compressed images.
+EXTRA_LIBS="lcms2,xz,zstd"
 SHARED_EXTS="$(filter_exts < "$ROOT/shared-extensions.txt" | tr '\n' ',' | sed 's/,$//')"
 
 # The libraries are the slow part and are shared across PHP versions, so a
@@ -82,7 +85,7 @@ SHARED_EXTS="$(filter_exts < "$ROOT/shared-extensions.txt" | tr '\n' ',' | sed '
 [ -x ./spc ] || "$ROOT/scripts/fetch-spc.sh" .
 
 ./spc doctor --auto-fix
-download_args=(--with-php="$VERSION" --ignore-cache-sources=php-src)
+download_args=(--with-php="$VERSION" --ignore-cache-sources=php-src --for-libs="$EXTRA_LIBS")
 if [ -n "$SHARED_EXTS" ]; then
   download_args+=(--for-extensions="$STATIC_EXTS,$SHARED_EXTS")
 else
@@ -112,7 +115,7 @@ done < <(grep -vE '^#|^$' "$ROOT/source-pins.txt")
 
 brand_php_src
 # spc 3 re-downloads in build unless told not to, which drops the pinned sources.
-build_args=("$STATIC_EXTS" --build-cli --build-fpm --no-download)
+build_args=("$STATIC_EXTS" --build-cli --build-fpm --no-download --with-libs="$EXTRA_LIBS")
 # spc 3 links with -dead_strip on macOS, which strips Zend API symbols nothing in
 # the binary calls, and shared extensions like lerd_devtools then fail to load.
 export SPC_DEFAULT_LDFLAGS=""

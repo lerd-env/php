@@ -44,7 +44,7 @@ tools:
     url: https://github.com/lerd-env/php/releases/download/php-8.3.37/{asset}
     published:
       darwin/amd64: "2026-11-28T00:13:59Z"
-      darwin/arm64: "2026-11-27T23:51:20Z"
+      darwin/arm64: "2026-12-11T16:37:15Z"
       windows/amd64: "2026-11-27T23:02:43Z"
     assets:
       darwin/amd64: lerd-php-8.3.37-darwin-x86_64.tar.gz
@@ -52,18 +52,18 @@ tools:
       windows/amd64: lerd-php-8.3.37-windows-x86_64.tar.gz
     digests:
       darwin/amd64: 7f2d75c81d8b6a27c7205c293b6c4b9b8eeab871cdaf0be3a91775ec41a9048b
-      darwin/arm64: d68d4bee406c90f76200635ca5980e7f33e56993b66d9a6badb3d879b024908a
+      darwin/arm64: 3c5a899c68c7645b0a35d68fa0342447792ecae3ac2a33ce98eea3fdc2a2224e
       windows/amd64: fd24859b41fff07f81d444e26bcab516935ec18490ff313f58ae7b6720cf4daa
     sizes:
       darwin/amd64: 67239306
-      darwin/arm64: 66242111
+      darwin/arm64: 70747718
       windows/amd64: 49099169
   php-native-8.4:
     version: "8.4.28"
     url: https://github.com/lerd-env/php/releases/download/php-8.4.28/{asset}
     published:
       darwin/amd64: "2026-11-28T00:13:21Z"
-      darwin/arm64: "2026-11-27T23:31:04Z"
+      darwin/arm64: "2026-12-11T15:44:10Z"
       windows/amd64: "2026-11-27T22:58:50Z"
     assets:
       darwin/amd64: lerd-php-8.4.28-darwin-x86_64.tar.gz
@@ -71,18 +71,18 @@ tools:
       windows/amd64: lerd-php-8.4.28-windows-x86_64.tar.gz
     digests:
       darwin/amd64: 8eb05b87b006c2f16010892165ff2cae98d92ae93953d4794987e19295bd191d
-      darwin/arm64: a469a07acdd44de12be31045a10d7288c30b1cd0409e4289162d6bd77352a9d7
+      darwin/arm64: 6b1a77ef0af73411606fb439807c7dcb12fef12e5aea94cd27f3f50778714da9
       windows/amd64: c634ed843d13266ee519380ca797510adc348e3d3b1545d720c6f18d5a11f31d
     sizes:
       darwin/amd64: 69139742
-      darwin/arm64: 67638882
+      darwin/arm64: 72246429
       windows/amd64: 50447916
   php-native-8.5:
     version: "8.5.13"
     url: https://github.com/lerd-env/php/releases/download/php-8.5.13/{asset}
     published:
       darwin/amd64: "2026-11-27T23:57:09Z"
-      darwin/arm64: "2026-11-27T23:43:24Z"
+      darwin/arm64: "2026-12-11T16:18:44Z"
       windows/amd64: "2026-11-27T23:02:28Z"
     assets:
       darwin/amd64: lerd-php-8.5.13-darwin-x86_64.tar.gz
@@ -90,24 +90,24 @@ tools:
       windows/amd64: lerd-php-8.5.13-windows-x86_64.tar.gz
     digests:
       darwin/amd64: 69a2fea74370004c873a8d1221681d2a0d12af43213a1b616de6a274713b64c8
-      darwin/arm64: 74abbabea802e3f43851efe04399638b6a4f932d32fce473f7e3557dc2e78575
+      darwin/arm64: 906344695235c05a0c7761eac6eef53897aec900876cfed7e1d135e84ea09be7
       windows/amd64: a398e0e6a36e8558db8c1485ad2886db7a8a58c66e267744db640944bb18ed84
     sizes:
       darwin/amd64: 69942476
-      darwin/arm64: 68390522
+      darwin/arm64: 73097627
       windows/amd64: 51474024
   php-native-8.6:
     version: "8.6.0"
     url: https://github.com/lerd-env/php/releases/download/php-8.6.0/{asset}
     published:
-      darwin/amd64: "2026-12-04T22:19:45Z"
-      darwin/arm64: "2026-12-04T22:10:10Z"
+      darwin/amd64: "2026-12-11T15:56:01Z"
+      darwin/arm64: "2026-12-11T15:37:56Z"
     assets:
       darwin/amd64: lerd-php-8.6.0-darwin-x86_64.tar.gz
       darwin/arm64: lerd-php-8.6.0-darwin-arm64.tar.gz
     digests:
-      darwin/amd64: 59625edb0f5ea13e11f0501f9f29dbaabdef5db8206fb965f182329b32a1c6fd
-      darwin/arm64: b486b67080d9123292ff931ab920bf19e364a33ef706656110604d2131801bcc
+      darwin/amd64: 16fe92a59116c56aea6a0cbdbc46a559c0f8d380cb3ecd5981e49da200bfc7f1
+      darwin/arm64: da14cc9acbee9eef0555813f241bbd1ebf8da404d8847554b35bf0eccaa6c18d
     sizes:
-      darwin/amd64: 73594551
-      darwin/arm64: 73184179
+      darwin/amd64: 74139335
+      darwin/arm64: 73603061

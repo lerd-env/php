@@ -25,7 +25,7 @@ tools:
     url: https://github.com/lerd-env/php/releases/download/php-8.2.36/{asset}
     published:
       darwin/amd64: "2026-11-27T23:45:21Z"
-      darwin/arm64: "2026-11-28T00:03:23Z"
+      darwin/arm64: "2026-12-11T17:08:29Z"
       windows/amd64: "2026-11-27T23:02:05Z"
     assets:
       darwin/amd64: lerd-php-8.2.36-darwin-x86_64.tar.gz
@@ -33,11 +33,11 @@ tools:
       windows/amd64: lerd-php-8.2.36-windows-x86_64.tar.gz
     digests:
       darwin/amd64: 3d0038d3720adf738de2d75a73b3e6894c6f58cbff04c5c7f5f21f368fba7fa3
-      darwin/arm64: 092323bc795d72e685d124a286bdb4ab27b011a7ee407bf7499e88ff45494f26
+      darwin/arm64: aaf6f59d2799dfd4e2338e244cf285b480b50326c40be04775a554039d415a46
       windows/amd64: 1a014e1eda02ce21b57dd29874f1d7a54318629440409a051848783a94ecf57b
     sizes:
       darwin/amd64: 67087836
-      darwin/arm64: 66014686
+      darwin/arm64: 70492008
       windows/amd64: 48672604
   php-native-8.3:
     version: "8.3.37"
